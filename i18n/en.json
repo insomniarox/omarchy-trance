@@ -1,0 +1,21 @@
+{
+  "tooltip": "Trance",
+  "state.looking": "Looking for Trance…",
+  "state.missing": "Trance isn't installed.",
+  "state.stopped": "Trance %1 isn't running.",
+  "state.running": "Trance %1 is running.",
+  "state.showing": "Trance %1 is showing %2.",
+  "state.ancient": "The running Trance is older than 0.4.3. Quit it from its window and start it again.",
+  "state.older": "The running window is %1, and %2 is installed. Restart it to use %2.",
+  "notice.noVersion": "Trance didn't say which version it is.",
+  "notice.noStart": "Trance didn't start. Try trance open in a terminal to see why.",
+  "notice.failed": "Trance didn't do that.",
+  "action.install": "Install",
+  "action.start": "Start",
+  "action.previous": "Previous preset",
+  "action.random": "Random preset",
+  "action.next": "Next preset",
+  "action.quit": "Quit",
+  "action.update": "Update",
+  "update.out": "Trance %1 is out."
+}
