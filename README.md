@@ -17,12 +17,14 @@ updates itself.
 
 ## Developing
 
-The repo is linked into the shell's plugin folder, so a save reloads it on
-the bar:
+The repo is linked into the shell's plugin folder:
 
     ln -s ~/Work/trance_plugin ~/.config/omarchy/plugins/insomniarox.trance
     omarchy plugin enable insomniarox.trance
     omarchy bar put insomniarox.trance --section right
 
-Check it with `omarchy plugin validate .` and `omarchy agent look plugin .`
-(which draws the bar strip only, not the card).
+The shell notices a save but keeps the widget it built ("Local plugin
+changed" in its log, and the old widget on the bar, even after
+`omarchy-shell shell reloadPlugins`), so `omarchy restart shell` is what
+shows a change. Check it with `omarchy plugin validate .` and
+`omarchy agent look plugin .`, which draws the bar strip only, not the card.

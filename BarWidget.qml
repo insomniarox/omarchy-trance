@@ -46,9 +46,39 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󱑽"
+    // Trance's own icon, its five bars, drawn in the bar's colour: no glyph
+    // in the icon font is close enough.
+    labelVisible: false
+    hasVisualContent: true
+    fixedWidth: vertical ? -1 : Style.bar.iconSlot
+    fixedHeight: vertical ? Style.bar.iconSlot : -1
     tooltipText: strings.t("tooltip")
     onPressed: function(mouseButton) { root.popupOpen = !root.popupOpen }
+
+    Item {
+      id: mark
+      // The icon's bars span 42 by 44 of its 64; k turns those units into
+      // pixels at the bar's icon size.
+      readonly property real k: Style.bar.iconSize / 44
+      width: 42 * k
+      height: 44 * k
+      anchors.centerIn: parent
+      scale: button.pressScale
+
+      Repeater {
+        model: [[0, 15, 14], [9, 6, 32], [18, 0, 44], [27, 9, 26], [36, 17, 10]]
+        Rectangle {
+          required property var modelData
+          x: modelData[0] * mark.k
+          y: modelData[1] * mark.k
+          width: 6 * mark.k
+          height: modelData[2] * mark.k
+          radius: width / 2
+          color: button.foreground
+          antialiasing: true
+        }
+      }
+    }
   }
 
   onPopupOpenChanged: {
