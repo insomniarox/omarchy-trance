@@ -24,6 +24,8 @@ Panel {
   // The keyboard's place in the panel: an index into stops, which lists the
   // controls on show from top to bottom.
   property bool cursorActive: false
+  // The hero's bars, clicked, show the keys for Trance's secret preset.
+  property bool secretShown: false
   property int cursor: 0
   readonly property var stops: {
     var list = []
@@ -45,6 +47,7 @@ Panel {
       trance.refresh()
     } else {
       cursorActive = false
+      secretShown = false
       cursor = 0
     }
   }
@@ -174,9 +177,23 @@ Panel {
             fontFamily: root.fontFamily
             iconOpacity: trance.running ? 1.0 : 0.5
             iconComponent: Component {
-              TranceIcon {
-                iconSize: Style.font.display
-                color: trance.running ? Commons.Color.accent : root.foreground
+              Item {
+                implicitWidth: heroIcon.width
+                implicitHeight: heroIcon.height
+
+                TranceIcon {
+                  id: heroIcon
+                  iconSize: Style.font.display
+                  color: trance.running || root.secretShown ? Commons.Color.accent : root.foreground
+                  // Gives a little when pressed, so the click is felt.
+                  scale: secretMouse.pressed ? 0.92 : 1
+                  Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+                }
+                MouseArea {
+                  id: secretMouse
+                  anchors.fill: parent
+                  onClicked: root.secretShown = !root.secretShown
+                }
               }
             }
             trailingControl: Component {
@@ -193,6 +210,58 @@ Panel {
                   visible: power.containsMouse
                   text: trance.running ? strings.t("action.quit") : strings.t("action.start")
                   fontFamily: hero.fontFamily
+                }
+              }
+            }
+          }
+        }
+
+        // Ten keycaps: what to type on Trance's picture for the preset no
+        // list shows. Arrows and letters keep their order in every language.
+        Column {
+          id: secret
+          width: parent.width
+          spacing: Style.space(8)
+          visible: opacity > 0
+          opacity: root.secretShown ? 1 : 0
+          scale: root.secretShown ? 1 : 0.97
+          Behavior on opacity { NumberAnimation { duration: Style.duration(root.secretShown ? 180 : 120); easing.type: Easing.OutCubic } }
+          Behavior on scale { NumberAnimation { duration: Style.duration(180); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
+
+          Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            text: strings.t("secret.how")
+            color: root.dim
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+          }
+
+          Row {
+            spacing: Style.space(4)
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+
+            Repeater {
+              // md-arrow_up, _down, _left and _right, weighted like the letters.
+              model: ["󰁝", "󰁝", "󰁅", "󰁅", "󰁍", "󰁔", "󰁍", "󰁔", "B", "A"]
+              BorderSurface {
+                required property string modelData
+                width: Style.space(26)
+                height: Style.space(26)
+                radius: Style.spacing.labelGap
+                color: Style.normalFillFor(root.foreground, Commons.Color.accent)
+                borderSpec: Border.controlSpec("normal", root.foreground, Commons.Color.accent)
+
+                Text {
+                  anchors.centerIn: parent
+                  textFormat: Text.PlainText
+                  text: modelData
+                  color: root.foreground
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                  font.bold: true
                 }
               }
             }

@@ -12,7 +12,10 @@
   "section.preset": "Preset",
   "section.source": "Listening to",
   "preset.pick": "Pick a preset",
-  "preset.search": { "one": "Search %1 preset", "other": "Search %1 presets" },
+  "preset.search": {
+    "one": "Search %1 preset",
+    "other": "Search %1 presets"
+  },
   "notice.noStart": "Trance didn't start. Try trance open in a terminal to see why.",
   "notice.failed": "Trance didn't do that.",
   "action.install": "Install Trance",
@@ -26,5 +29,6 @@
   "action.hold": "Hold",
   "action.holdTip": "Keep this preset until you let go",
   "action.update": "Update",
-  "update.out": "Trance %1 is out."
+  "update.out": "Trance %1 is out.",
+  "secret.how": "On Trance's picture, with no panel open, type"
 }
