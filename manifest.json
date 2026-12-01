@@ -2,14 +2,19 @@
   "schemaVersion": 1,
   "id": "insomniarox.trance",
   "name": "Trance",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "insomniarox",
-  "description": "Install, start and steer the Trance music visualizer",
-  "kinds": ["bar-widget"],
-  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "license": "MIT",
+  "description": "Start, steer and update Trance, the music visualizer, from the bar",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
   "barWidget": {
     "displayName": "Trance",
-    "description": "Install, start and steer the Trance music visualizer",
+    "description": "Start, steer and update Trance, the music visualizer, from the bar",
     "category": "Media",
     "allowMultiple": false,
     "defaultSection": "right"

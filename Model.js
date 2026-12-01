@@ -53,3 +53,64 @@ function line(text, max) {
   var first = String(text || "").split("\n")[0].replace(/[\u0000-\u001f\u007f]/g, "").trim()
   return first.length > max ? first.slice(0, max - 1) + "…" : first
 }
+
+// JSON from a command, or null when it's too long or isn't JSON.
+function json(text, max) {
+  text = String(text || "")
+  if (text.length > max)
+    return null
+  try {
+    return JSON.parse(text)
+  } catch (e) {
+    return null
+  }
+}
+
+function plain(value, max) {
+  return typeof value === "string" ? line(value, max) : ""
+}
+
+// `trance current --json`: {"preset", "source", "locked"}. Null for an older
+// Trance, which doesn't have it.
+function parseState(text) {
+  var data = json(text, 4096)
+  if (!data || typeof data !== "object" || typeof data.preset !== "string")
+    return null
+  return { preset: plain(data.preset, 80), source: plain(data.source, 200), locked: data.locked === true }
+}
+
+// `trance list --json`: the presets as the searchable list wants them, by name,
+// with what kind of picture each is underneath.
+function parsePresets(text) {
+  var data = json(text, 2 * 1024 * 1024)
+  var list = data && Array.isArray(data.presets) ? data.presets : []
+  var out = []
+  for (var i = 0; i < list.length && out.length < 2000; ++i) {
+    var p = list[i]
+    var name = p ? plain(p.name, 80) : ""
+    if (name === "")
+      continue
+    var about = []
+    if (typeof p.family === "string" && p.family !== "")
+      about.push(plain(p.family, 24))
+    if (Array.isArray(p.features))
+      about = about.concat(p.features.slice(0, 6).map(function(f) { return plain(f, 24) }))
+    out.push({ value: name, label: name, description: about.filter(function(a) { return a !== "" }).join(" · ") })
+  }
+  return out
+}
+
+// `trance sources --json`: what there is to listen to.
+function parseSources(text) {
+  var data = json(text, 256 * 1024)
+  var list = data && Array.isArray(data.sources) ? data.sources : []
+  var out = []
+  for (var i = 0; i < list.length && out.length < 200; ++i) {
+    var s = list[i]
+    var id = s ? plain(s.id, 200) : ""
+    if (id === "")
+      continue
+    out.push({ value: id, label: plain(s.label, 80) || id, description: plain(s.section, 40) })
+  }
+  return out
+}

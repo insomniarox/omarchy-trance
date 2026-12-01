@@ -1,8 +1,23 @@
 # Trance for Omarchy
 
 A bar widget for [Trance](https://github.com/insomniarox/trance), the music
-visualizer. A click opens a card that installs Trance, starts and quits it,
-changes its preset, and says when a newer Trance is out.
+visualizer. Its five bars are lit while Trance runs. Scroll them to change
+the preset, or middle-click for a random one.
+
+A click opens a panel, built from Omarchy's own panel parts:
+
+- a switch that starts and quits Trance, with what it shows and its version;
+- previous, random and next, a mash-up, and Hold, which keeps the preset;
+- every preset in a searchable list, with what kind of picture each is;
+- what Trance listens to, from Trance 0.4.4 on;
+- Install when Trance is missing, and Update when a newer one is out.
+
+In the panel, the arrow keys and Enter reach every control, and N, P, R, M
+and H are next, previous, random, mash-up and hold. To open it from a key,
+bind `omarchy-shell insomniarox.trance toggle`, for example in
+`~/.config/hypr/bindings.lua`:
+
+    o.bind("SUPER + ALT + T", "Trance panel", hl.dsp.exec_cmd("omarchy-shell insomniarox.trance toggle"))
 
 ## Install
 
@@ -34,7 +49,10 @@ That removes the widget only. Trance itself stays installed; remove it with
   redirects to, headers only, when the card opens, and never otherwise.
   Nothing runs while the card is closed.
 - **Everything else** goes through the `trance` command: `version --json`,
-  `next`, `previous`, `random`, `current`, `quit` and `open`. The plugin
+  `current --json`, `list --json`, `sources --json`, `next`, `previous`,
+  `random`, `mashup`, `lock`, `preset`, `source`, `quit` and `open`. Whether
+  Trance runs comes from the compositor's list of windows, so the bar knows
+  without asking. The plugin
   never speaks to Trance's socket itself. Quit is refused while the preset
   shown has unsaved changes: save or discard them in Trance's window first.
 
