@@ -118,9 +118,16 @@ BarWidget {
   }
 
   function install() {
-    // The address is this file's own, so nothing from outside reaches the
-    // terminal's command line.
-    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "sudo pacman -U " + packageUrl])
+    // Downloaded first, then installed from the file: given the address,
+    // pacman also asks for a .sig beside it, which the release has none of,
+    // and gives up. A file on disk needs none (LocalFileSigLevel is
+    // Optional). In a subshell, so the terminal reports its exit code, and
+    // the address is this file's own, so nothing from outside reaches the
+    // command line.
+    const file = "\"$dir/trance-x86_64.pkg.tar.zst\""
+    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation",
+      "(dir=$(mktemp -d) && trap 'rm -rf \"$dir\"' EXIT && curl -fL --max-time 300 -o " + file + " " + packageUrl
+      + " && sudo pacman -U " + file + ")"])
     close()
   }
 
