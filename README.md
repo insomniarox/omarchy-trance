@@ -2,7 +2,8 @@
 
 A bar widget for [Trance](https://github.com/insomniarox/trance), the music
 visualizer. Its five bars are lit while Trance's window is open, and in the
-theme's accent colour while it draws your wallpaper, or faint while that waits.
+theme's accent colour while the wallpaper is switched on, darker without the
+window.
 Scroll them to change the preset, or middle-click for a random one.
 
 A click opens a panel, built from Omarchy's own panel parts:
