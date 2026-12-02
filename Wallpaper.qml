@@ -23,7 +23,7 @@ Item {
   // Why it isn't drawing: "off", "failed", "battery", "screensaver",
   // "fullscreen", "window" or "quiet", or "" when nothing is in its way.
   readonly property string reason: Model.wallpaperReason({
-    mode: mode, failed: failures >= 3, battery: UPower.onBattery, screensaver: screensavers > 0,
+    mode: mode, failed: failures >= 3, battery: wanted && UPower.onBattery, screensaver: screensavers > 0,
     fullscreen: covered, window: windowInView, playing: heard
   })
   // What Trance said when it couldn't run.
@@ -143,7 +143,7 @@ Item {
         if (Model.isScreensaver(event.data)) root.screensavers = Math.max(0, root.screensavers - 1)
         break
       case "fullscreen": case "openwindow": case "closewindow": case "movewindowv2": case "workspacev2":
-      case "focusedmonv2": case "activespecialv2": case "monitoraddedv2": case "monitorremovedv2":
+      case "moveworkspacev2": case "focusedmonv2": case "activespecialv2": case "monitoraddedv2": case "monitorremovedv2":
         refresh.restart()
       }
     }
