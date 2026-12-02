@@ -10,8 +10,7 @@ A click opens a panel, built from Omarchy's own panel parts:
 - previous, random and next, a mash-up, and Hold, which keeps the preset;
 - every preset in a searchable list, with what kind of picture each is;
 - what Trance listens to, from Trance 0.4.4 on;
-- Trance as your wallpaper, off, on or glass, with a Trance that has `trance
-  wallpaper` (after 0.4.4);
+- Trance as your wallpaper, off, on or glass, from Trance 0.4.5 on;
 - Install when Trance is missing, and Update when a newer one is out.
 
 In the panel, the arrow keys and Enter reach every control, and N, P, R, M
@@ -39,8 +38,8 @@ A video background goes on playing underneath.
 ## Screensaver
 
 Omarchy can't start another screensaver than its own on idle yet. To start
-Trance's from a key, with a Trance that has `trance screensaver`, hold
-Omarchy's lock file so that its own doesn't come up on top:
+Trance's from a key, from Trance 0.4.5 on, hold Omarchy's lock file so that its
+own doesn't come up on top:
 
     o.bind("SUPER + ALT + V", "Trance screensaver", hl.dsp.exec_cmd("flock -nF $XDG_RUNTIME_DIR/omarchy-screensaver.lock trance screensaver"))
 

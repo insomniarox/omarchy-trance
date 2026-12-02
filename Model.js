@@ -115,7 +115,7 @@ function parseSources(text) {
   return out
 }
 
-// `trance help` lists what this Trance can do. The wallpaper came after 0.4.4.
+// `trance help` lists what this Trance can do. The wallpaper came with 0.4.5.
 function canWallpaper(help) {
   return /^\s+wallpaper\b/m.test(String(help || "").slice(0, 16384))
 }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "insomniarox.trance",
   "name": "Trance",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "insomniarox",
   "license": "MIT",
   "description": "Start, steer and update Trance, the music visualizer, from the bar",
