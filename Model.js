@@ -114,3 +114,49 @@ function parseSources(text) {
   }
   return out
 }
+
+// `trance help` lists what this Trance can do. The wallpaper came after 0.4.4.
+function canWallpaper(help) {
+  return /^\s+wallpaper\b/m.test(String(help || "").slice(0, 16384))
+}
+
+// The wallpaper's mode as kept in its file, where anything else is "off".
+function wallpaperMode(text) {
+  var mode = String(text || "").slice(0, 16).trim()
+  return mode === "on" || mode === "glass" ? mode : "off"
+}
+
+// Why the wallpaper isn't to draw, the first that applies, or "".
+function wallpaperReason(s) {
+  if (s.mode === "off") return "off"
+  if (s.failed) return "failed"
+  if (s.battery) return "battery"
+  if (s.screensaver) return "screensaver"
+  if (s.fullscreen) return "fullscreen"
+  if (s.window) return "window"
+  if (!s.playing) return "quiet"
+  return ""
+}
+
+// Omarchy's own screensavers, and Trance's.
+function isScreensaver(namespace) {
+  return namespace === "org.omarchy.screensaver" || namespace === "trance-screensaver"
+}
+
+// Whether a window is really fullscreen (bit 2; 1 is maximized) on the
+// workspace on top of every screen: a special one lies over the active one.
+function allCovered(screens, windows) {
+  return screens.length > 0 && screens.every(function(screen) {
+    var top = screen.special !== "" ? screen.special : screen.active
+    return windows.some(function(w) { return w.workspace === top && (w.fullscreen & 2) !== 0 })
+  })
+}
+
+// Whether a window of that application is on a workspace a screen shows.
+function inView(app, screens, windows) {
+  return windows.some(function(w) {
+    return w.app.toLowerCase() === app && screens.some(function(s) {
+      return w.workspace !== "" && (w.workspace === s.active || w.workspace === s.special)
+    })
+  })
+}

@@ -7,10 +7,12 @@
   "license": "MIT",
   "description": "Start, steer and update Trance, the music visualizer, from the bar",
   "kinds": [
-    "bar-widget"
+    "bar-widget",
+    "service"
   ],
   "entryPoints": {
-    "barWidget": "Panel.qml"
+    "barWidget": "Panel.qml",
+    "service": "Wallpaper.qml"
   },
   "barWidget": {
     "displayName": "Trance",

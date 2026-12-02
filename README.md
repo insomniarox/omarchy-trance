@@ -10,6 +10,8 @@ A click opens a panel, built from Omarchy's own panel parts:
 - previous, random and next, a mash-up, and Hold, which keeps the preset;
 - every preset in a searchable list, with what kind of picture each is;
 - what Trance listens to, from Trance 0.4.4 on;
+- Trance as your wallpaper, off, on or glass, with a Trance that has `trance
+  wallpaper` (after 0.4.4);
 - Install when Trance is missing, and Update when a newer one is out.
 
 In the panel, the arrow keys and Enter reach every control, and N, P, R, M
@@ -18,6 +20,34 @@ bind `omarchy-shell insomniarox.trance toggle`, for example in
 `~/.config/hypr/bindings.lua`:
 
     o.bind("SUPER + ALT + T", "Trance panel", hl.dsp.exec_cmd("omarchy-shell insomniarox.trance toggle"))
+
+## Wallpaper
+
+On draws Trance behind your windows on every screen; Glass draws it over your
+own wallpaper, which shows through. Either starts with the session and shows
+the preset rotation of Trance's window. It comes and goes by itself:
+
+- it runs while a media player plays, and stops a minute after the last one
+  stops. Only players that speak MPRIS count, which most do. Plain mpv and most
+  games don't;
+- it stops on battery, while every screen shows a fullscreen window, while
+  Trance's own window is on a workspace in view, and while a screensaver is up.
+
+Your own wallpaper is there whenever it isn't. The card says what it waits for.
+A video background goes on playing underneath.
+
+## Screensaver
+
+Omarchy can't start another screensaver than its own on idle yet. To start
+Trance's from a key, with a Trance that has `trance screensaver`, hold
+Omarchy's lock file so that its own doesn't come up on top:
+
+    o.bind("SUPER + ALT + V", "Trance screensaver", hl.dsp.exec_cmd("flock -nF $XDG_RUNTIME_DIR/omarchy-screensaver.lock trance screensaver"))
+
+The `F` keeps it one process: without it, a killed `flock` leaves Trance's
+screensaver up and the lock held. The lock screen still comes at its time. A key
+bound to something else, such as volume, doesn't close it; moving the mouse
+does.
 
 ## Install
 
@@ -30,7 +60,7 @@ installed yet, the card's Install button does that.
 
     omarchy plugin remove insomniarox.trance
 
-That removes the widget only. Trance itself stays installed; remove it with
+That removes the widget and its wallpaper only. Trance itself stays installed; remove it with
 `sudo pacman -R trance`.
 
 ## What it needs and does
@@ -47,9 +77,14 @@ That removes the widget only. Trance itself stays installed; remove it with
   itself.
 - **The update check** asks GitHub for the address its latest release
   redirects to, headers only, when the card opens, and never otherwise.
-  Nothing runs while the card is closed.
+  Nothing runs while the card is closed and the wallpaper is off.
+- **The wallpaper** is `trance wallpaper`, run by the plugin's service through
+  `setpriv`, so that it ends with the shell. The service follows the
+  compositor's windows and layers, the media players and the power supply while
+  the wallpaper is on, and nothing while it's off. Its setting is one word in
+  `~/.local/state/omarchy/trance-wallpaper`.
 - **Everything else** goes through the `trance` command: `version --json`,
-  `current --json`, `list --json`, `sources --json`, `next`, `previous`,
+  `current --json`, `help`, `list --json`, `sources --json`, `next`, `previous`,
   `random`, `mashup`, `lock`, `preset`, `source`, `quit` and `open`. Whether
   Trance runs comes from the compositor's list of windows, so the bar knows
   without asking. The plugin

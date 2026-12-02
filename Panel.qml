@@ -32,11 +32,17 @@ Panel {
     if (trance.installed) list.push("switch")
     if (trance.running) list.push("previous", "random", "next", "mashup", "hold", "preset")
     if (trance.running && trance.stateKnown && trance.sources.length > 0) list.push("source")
+    if (wallpaperShown) list.push("wallpaper-off", "wallpaper-on", "wallpaper-glass")
     if (!trance.installed && trance.checked) list.push("install")
     if (trance.updateOut) list.push("update")
     return list
   }
   readonly property string stop: cursorActive && stops.length > 0 ? stops[Math.min(cursor, stops.length - 1)] : ""
+
+  // The plugin's service, which runs the wallpaper. Looked for on opening, as
+  // the shell may load it after the bar.
+  property var wallpaper: null
+  readonly property bool wallpaperShown: trance.canWallpaper && wallpaper !== null
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -44,6 +50,7 @@ Panel {
 
   onOpenedChanged: {
     if (opened) {
+      wallpaper = bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
       trance.refresh()
     } else {
       cursorActive = false
@@ -76,6 +83,7 @@ Panel {
     else if (name === "hold") trance.hold()
     else if (name === "preset" && panel.loadedContent) panel.loadedContent.presetPicker.open()
     else if (name === "source" && panel.loadedContent) panel.loadedContent.sourcePicker.open()
+    else if (name.indexOf("wallpaper-") === 0) wallpaper.setMode(name.slice(10))
     else if (name === "install" || name === "update") install()
   }
 
@@ -376,6 +384,47 @@ Panel {
             fontFamily: root.fontFamily
             hasCursor: root.stop === "source"
             onChanged: function(value) { trance.listenTo(value) }
+          }
+        }
+
+        Column {
+          visible: root.wallpaperShown
+          width: parent.width
+          spacing: Style.space(10)
+
+          PanelSeparator { width: parent.width; foreground: root.foreground }
+          PanelSectionHeader { text: strings.t("section.wallpaper"); foreground: root.foreground; fontFamily: root.fontFamily }
+
+          ButtonGroup {
+            options: [
+              { value: "off", label: strings.t("wallpaper.off") },
+              { value: "on", label: strings.t("wallpaper.on") },
+              { value: "glass", label: strings.t("wallpaper.glass"), tooltip: strings.t("wallpaper.glassTip") }
+            ]
+            value: root.wallpaper ? root.wallpaper.mode : "off"
+            foreground: root.foreground
+            fontFamily: root.fontFamily
+            focusable: false
+            cursorIndex: ["wallpaper-off", "wallpaper-on", "wallpaper-glass"].indexOf(root.stop)
+            onChanged: function(value) { root.wallpaper.setMode(value) }
+          }
+
+          // Why it isn't drawing, so a wallpaper that is on but not there
+          // doesn't look broken.
+          Text {
+            width: parent.width
+            visible: root.wallpaper !== null && root.wallpaper.mode !== "off"
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            text: {
+              if (!root.wallpaper) return ""
+              var reason = root.wallpaper.reason
+              if (reason === "failed" && root.wallpaper.error !== "") return root.wallpaper.error
+              return strings.t("wallpaper." + (reason === "" ? "showing" : reason))
+            }
+            color: root.wallpaper && root.wallpaper.reason === "failed" ? Commons.Color.urgent : root.dim
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
           }
         }
 
