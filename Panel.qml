@@ -4,7 +4,8 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Trance in the bar: its five bars, lit while it runs. A click opens a panel
+// Trance in the bar: its five bars, lit while it draws, in the accent colour
+// when that is the wallpaper. A click opens a panel
 // that starts and quits it, changes and finds presets, picks what it listens
 // to, and installs or updates it. Scrolling the bars changes the preset, and
 // a middle click picks one at random.
@@ -39,9 +40,15 @@ Panel {
   }
   readonly property string stop: cursorActive && stops.length > 0 ? stops[Math.min(cursor, stops.length - 1)] : ""
 
-  // The plugin's service, which runs the wallpaper. Looked for on opening, as
-  // the shell may load it after the bar.
-  property var wallpaper: null
+  // The plugin's service, which runs the wallpaper. Null until the shell has
+  // loaded it, which may be after the bar.
+  readonly property var wallpaper: bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
+  readonly property bool wallpaperDraws: wallpaper !== null && wallpaper.running
+  readonly property bool drawing: trance.running || wallpaperDraws
+  // What the five bars say, here and in the panel: what is going on now, in
+  // whatever order it came about. In the accent colour the wallpaper draws, or
+  // faint, waits to. Otherwise they are lit for the window, or off.
+  readonly property bool accented: wallpaperDraws || (!trance.running && wallpaper !== null && wallpaper.wanted)
   readonly property bool wallpaperShown: trance.canWallpaper && wallpaper !== null
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -50,7 +57,6 @@ Panel {
 
   onOpenedChanged: {
     if (opened) {
-      wallpaper = bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
       trance.refresh()
     } else {
       cursorActive = false
@@ -112,8 +118,8 @@ Panel {
     iconComponent: Component {
       TranceIcon {
         iconSize: button.iconSize
-        color: trance.running ? root.barForeground : Qt.darker(root.barForeground, 1.55)
-        opacity: trance.running ? 1.0 : 0.6
+        color: root.accented ? Commons.Color.accent : root.drawing ? root.barForeground : Qt.darker(root.barForeground, 1.55)
+        opacity: root.drawing ? 1.0 : 0.6
         Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
       }
     }
@@ -179,11 +185,10 @@ Panel {
             id: hero
             width: parent.width
             title: "Trance"
-            detail: trance.version
             meta: root.meta
             foreground: root.foreground
             fontFamily: root.fontFamily
-            iconOpacity: trance.running ? 1.0 : 0.5
+            iconOpacity: root.drawing ? 1.0 : 0.5
             iconComponent: Component {
               Item {
                 implicitWidth: heroIcon.width
@@ -192,7 +197,7 @@ Panel {
                 TranceIcon {
                   id: heroIcon
                   iconSize: Style.font.display
-                  color: trance.running || root.secretShown ? Commons.Color.accent : root.foreground
+                  color: root.accented || root.secretShown ? Commons.Color.accent : root.foreground
                   // Gives a little when pressed, so the click is felt.
                   scale: secretMouse.pressed ? 0.92 : 1
                   Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
@@ -475,6 +480,19 @@ Panel {
               onClicked: root.install()
             }
           }
+        }
+
+        // Last and faint: wanted now and then, and in nobody's way.
+        Text {
+          width: parent.width
+          visible: trance.version !== ""
+          horizontalAlignment: Text.AlignRight
+          textFormat: Text.PlainText
+          text: trance.version
+          color: root.dim
+          opacity: 0.6
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.caption
         }
       }
     }

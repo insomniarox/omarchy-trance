@@ -1,8 +1,9 @@
 # Trance for Omarchy
 
 A bar widget for [Trance](https://github.com/insomniarox/trance), the music
-visualizer. Its five bars are lit while Trance runs. Scroll them to change
-the preset, or middle-click for a random one.
+visualizer. Its five bars are lit while Trance's window is open, and in the
+theme's accent colour while it draws your wallpaper, or faint while that waits.
+Scroll them to change the preset, or middle-click for a random one.
 
 A click opens a panel, built from Omarchy's own panel parts:
 
