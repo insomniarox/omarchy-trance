@@ -70,12 +70,15 @@ That removes the widget and its wallpaper only. Trance itself stays installed; r
   package is built for Arch.
 - `curl`, which Omarchy has, and Trance, which the card installs.
 - **Install and Update** open Omarchy's floating terminal, which downloads
-  the newest release's `trance-x86_64.pkg.tar.zst` from GitHub and runs
-  `sudo pacman -U` on that file, so sudo asks for your password there. It's
-  downloaded first because pacman, given the link itself, also asks for a
-  signature file the release doesn't have, and stops. A package installed
-  from a file isn't updated by `pacman -Syu`, so the card offers updates
-  itself.
+  the one package `release.sha256` names from its tagged release on GitHub,
+  checks it against the SHA-256 beside the name, and only then runs
+  `sudo pacman -U` on it, so sudo asks for your password there. A failed
+  download or a wrong checksum stops it before sudo. A package installed from
+  a file isn't updated by `pacman -Syu`, so the card offers updates itself.
+- **A newer Trance** than `release.sha256` names comes with an update of this
+  plugin. Update then runs `omarchy plugin update insomniarox.trance` first,
+  which shows what changed and asks. Open the card again, and Update installs
+  Trance.
 - **The update check** asks GitHub for the address its latest release
   redirects to, headers only, when the card opens, and never otherwise.
   Nothing runs while the card is closed and the wallpaper is off.
@@ -105,6 +108,9 @@ changed" in its log, and the old widget on the bar, even after
 `omarchy-shell shell reloadPlugins`), so `omarchy restart shell` is what
 shows a change. Check it with `omarchy plugin validate .` and
 `omarchy agent look plugin .`, which draws the bar strip only, not the card.
+
+After a release of Trance, `release.sha256` gets its package: the line
+`sha256sum trance-*-x86_64.pkg.tar.zst` prints for the downloaded file.
 
 ## License
 

@@ -29,6 +29,7 @@
     "other": "Search %1 presets"
   },
   "notice.noStart": "Trance didn't start. Try trance open in a terminal to see why.",
+  "notice.noPin": "This plugin's release.sha256 is missing or damaged, so it can't install Trance.",
   "notice.failed": "Trance didn't do that.",
   "action.install": "Install Trance",
   "action.start": "Start Trance",
@@ -42,5 +43,6 @@
   "action.holdTip": "Keep this preset until you let go",
   "action.update": "Update",
   "update.out": "Trance %1 is out.",
+  "update.plugin": "%1 needs a plugin update.",
   "secret.how": "On Trance's picture, with no panel open, type"
 }

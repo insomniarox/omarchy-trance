@@ -12,7 +12,6 @@ Item {
   id: root
 
   readonly property string releases: "https://github.com/insomniarox/trance/releases"
-  readonly property string packageUrl: releases + "/latest/download/trance-x86_64.pkg.tar.zst"
 
   // Whether Trance's window is open, from the compositor's list of windows:
   // free to know, and right even while the card is closed.
@@ -47,7 +46,12 @@ Item {
   readonly property bool busy: steering.running || looking.running || starting
   readonly property bool windowOlder: running && window !== "" && window !== version
   readonly property bool ancient: running && checked && window === "" && installed
-  readonly property bool updateOut: installed && Model.newer(latest, version)
+  // The package this plugin installs, from release.sha256; null without one.
+  property var pin: null
+  // Update installs the pin when that's newer than what's here. A release
+  // newer than both needs the plugin's own update first, which brings its pin.
+  readonly property bool pinNewer: installed && pin !== null && Model.newer(pin.version, version)
+  readonly property bool pluginFirst: installed && !pinNewer && Model.newer(latest, version)
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -60,6 +64,9 @@ Item {
   // Everything the card shows, asked for when it opens.
   function refresh() {
     notice = ""
+    // Read again each time: the shell keeps this widget after a plugin
+    // update, and the update's pin is only in the file.
+    pinFile.reload()
     if (!looking.running)
       looking.running = true
     if (!latestCheck.running)
@@ -99,17 +106,23 @@ Item {
   function show(name) { if (name !== "" && name !== preset) steer(["preset", name]) }
   function listenTo(id) { if (id !== "" && id !== source) steer(["source", id]) }
 
-  // Downloaded first, then installed from the file: given the address,
-  // pacman also asks for a .sig beside it, which the release has none of,
-  // and gives up. A file on disk needs none (LocalFileSigLevel is
-  // Optional). In a subshell, so the terminal reports its exit code, and the
-  // address is this file's own, so nothing from outside reaches the command
-  // line.
+  // Installs the pinned package, or says why not. pacman takes a file on disk
+  // unsigned (LocalFileSigLevel is Optional), so the checksum in
+  // release.sha256 is what says it's the right one. Whether it started.
   function install() {
-    const file = "\"$dir/trance-x86_64.pkg.tar.zst\""
-    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation",
-      "(dir=$(mktemp -d) && trap 'rm -rf \"$dir\"' EXIT && curl -fL --max-time 300 -o " + file + " " + packageUrl
-      + " && sudo pacman -U " + file + ")"])
+    if (pin === null) {
+      notice = strings.t("notice.noPin")
+      return false
+    }
+    inTerminal(Model.installScript(releases, pin))
+    return true
+  }
+
+  // Omarchy's own update of this plugin: it shows what changed, and asks.
+  function updatePlugin() { inTerminal("omarchy plugin update insomniarox.trance") }
+
+  function inTerminal(script) {
+    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", script])
   }
 
   onRunningChanged: {
@@ -162,6 +175,14 @@ Item {
         sourceList.running = true
       root.lookAtWindow()
     }
+  }
+
+  FileView {
+    id: pinFile
+    path: Qt.resolvedUrl("release.sha256").toString().replace(/^file:\/\//, "")
+    printErrors: false
+    onLoaded: root.pin = Model.parsePin(text())
+    onLoadFailed: root.pin = null
   }
 
   // The window's preset, source and hold, from a Trance new enough to say;

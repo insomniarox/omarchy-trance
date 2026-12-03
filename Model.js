@@ -34,6 +34,25 @@ function parseLatest(url) {
   return match ? match[1] : ""
 }
 
+// release.sha256: the one package this plugin installs, as sha256sum writes it,
+// a SHA-256 and a file name. Null for anything else, so nothing but this shape
+// ever reaches the install's command line.
+function parsePin(text) {
+  var match = /^([0-9a-f]{64})  (trance-([0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4})-[0-9]{1,4}-x86_64\.pkg\.tar\.zst)\n?$/.exec(String(text || ""))
+  return match ? { sha256: match[1], file: match[2], version: match[3] } : null
+}
+
+// What the terminal runs to install the pinned package: one chain, so sudo is
+// reached only when the download and the checksum both passed. In a folder of
+// its own, so no earlier download can stand in, and in a subshell, so the
+// terminal reports its exit code.
+function installScript(releases, pin) {
+  return "(dir=$(mktemp -d) && trap 'rm -rf \"$dir\"' EXIT && cd \"$dir\""
+    + " && curl -fL --proto '=https' --max-time 300 -o " + pin.file + " " + releases + "/download/v" + pin.version + "/" + pin.file
+    + " && echo '" + pin.sha256 + "  " + pin.file + "' | sha256sum --check --strict"
+    + " && sudo pacman -U ./" + pin.file + ")"
+}
+
 // Whether version a is newer than b; "" is older than anything.
 function newer(a, b) {
   if (!version.test(a))

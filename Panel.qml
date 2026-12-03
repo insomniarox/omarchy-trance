@@ -35,7 +35,7 @@ Panel {
     if (trance.running && trance.stateKnown && trance.sources.length > 0) list.push("source")
     if (wallpaperShown) list.push("wallpaper-off", "wallpaper-on", "wallpaper-glass")
     if (!trance.installed && trance.checked) list.push("install")
-    if (trance.updateOut) list.push("update")
+    if (trance.pinNewer || trance.pluginFirst) list.push("update")
     return list
   }
   readonly property string stop: cursorActive && stops.length > 0 ? stops[Math.min(cursor, stops.length - 1)] : ""
@@ -92,7 +92,10 @@ Panel {
   }
 
   function install() {
-    trance.install()
+    if (trance.pluginFirst)
+      trance.updatePlugin()
+    else if (!trance.install())
+      return
     close()
   }
 
@@ -443,7 +446,7 @@ Panel {
         }
 
         Column {
-          visible: trance.updateOut
+          visible: trance.pinNewer || trance.pluginFirst
           width: parent.width
           spacing: Style.space(10)
 
@@ -461,7 +464,7 @@ Panel {
               anchors.verticalCenter: parent.verticalCenter
               textFormat: Text.PlainText
               elide: Text.ElideRight
-              text: strings.t("update.out").arg(trance.latest)
+              text: trance.pluginFirst ? strings.t("update.plugin").arg(trance.latest) : strings.t("update.out").arg(trance.pin ? trance.pin.version : "")
               color: root.foreground
               font.family: root.fontFamily
               font.pixelSize: Style.font.bodySmall
