@@ -27,11 +27,21 @@ Panel {
   property bool cursorActive: false
   // The hero's bars, clicked, show the keys for Trance's secret preset.
   property bool secretShown: false
+  // The user's own lists, shown from the icon in the Lists header. Kept
+  // while the shell runs, so whoever uses them opens them once.
+  property bool ownListsShown: false
+  // Whether one of the lists' pickers has its popup, and so the keys.
+  property bool listPopupOpen: false
+  readonly property bool hasOwnLists: trance.lists.some(function(l) { return l.own })
+  readonly property var shownLists: trance.lists.filter(function(l) { return !l.own || root.ownListsShown })
   property int cursor: 0
   readonly property var stops: {
     var list = []
     if (trance.installed) list.push("switch")
     if (trance.running) list.push("previous", "random", "next", "mashup", "hold", "preset")
+    if (trance.running && hasOwnLists) list.push("own-lists")
+    if (trance.running)
+      for (let i = 0; i < shownLists.length; ++i) list.push("list-" + i)
     if (trance.running && trance.stateKnown && trance.sources.length > 0) list.push("source")
     if (wallpaperShown) list.push("wallpaper-off", "wallpaper-on", "wallpaper-glass")
     if (!trance.installed && trance.checked) list.push("install")
@@ -86,6 +96,8 @@ Panel {
     else if (name === "mashup") trance.mashup()
     else if (name === "hold") trance.hold()
     else if (name === "preset" && panel.loadedContent) panel.loadedContent.presetPicker.open()
+    else if (name === "own-lists") ownListsShown = !ownListsShown
+    else if (name.indexOf("list-") === 0 && panel.loadedContent) panel.loadedContent.listPickers.itemAt(Number(name.slice(5))).open()
     else if (name === "source" && panel.loadedContent) panel.loadedContent.sourcePicker.open()
     else if (name.indexOf("wallpaper-") === 0) wallpaper.setMode(name.slice(10))
     else if (name === "install" || name === "update") install()
@@ -152,7 +164,8 @@ Panel {
       id: keys
       property alias presetPicker: presetPicker
       property alias sourcePicker: sourcePicker
-      blocked: presetPicker.popupOpen || sourcePicker.popupOpen
+      property alias listPickers: listPickers
+      blocked: presetPicker.popupOpen || sourcePicker.popupOpen || root.listPopupOpen
       implicitHeight: column.implicitHeight
       anchors.fill: parent
       onMoveRequested: function(dx, dy) { root.moveCursor(dy !== 0 ? dy : dx) }
@@ -369,6 +382,72 @@ Panel {
             fontFamily: root.fontFamily
             hasCursor: root.stop === "preset"
             onChanged: function(value) { trance.show(value) }
+          }
+        }
+
+        // Favorites, Custom when the user has presets of their own, and,
+        // behind the header's icon, the lists they made. Skipped isn't one.
+        Column {
+          visible: trance.running && trance.lists.length > 0
+          width: parent.width
+          spacing: Style.space(10)
+
+          PanelSeparator { width: parent.width; foreground: root.foreground }
+
+          Item {
+            width: parent.width
+            implicitHeight: Math.max(listsHeader.implicitHeight, ownListsButton.visible ? ownListsButton.implicitHeight : 0)
+
+            PanelSectionHeader {
+              id: listsHeader
+              anchors.left: parent.left
+              anchors.verticalCenter: parent.verticalCenter
+              text: strings.t("section.lists")
+              foreground: root.foreground
+              fontFamily: root.fontFamily
+            }
+            Button {
+              id: ownListsButton
+              visible: root.hasOwnLists
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              // md-playlist_music
+              iconText: "󰲸"
+              tooltipText: root.ownListsShown ? strings.t("lists.hideOwn") : strings.t("lists.showOwn")
+              foreground: root.foreground
+              fontFamily: root.fontFamily
+              selected: root.ownListsShown
+              hasCursor: root.stop === "own-lists"
+              onClicked: root.ownListsShown = !root.ownListsShown
+            }
+          }
+
+          Repeater {
+            id: listPickers
+            model: root.shownLists
+
+            // A picker that never holds a value, so its row keeps the list's
+            // name after a pick; what shows is in the hero.
+            SearchableDropdown {
+              required property var modelData
+              required property int index
+              width: parent.width
+              showLabel: false
+              value: ""
+              options: modelData.presets
+              triggerLabel: modelData.own ? modelData.name : strings.t("lists." + modelData.name.toLowerCase())
+              placeholderText: strings.tn("preset.search", modelData.presets.length).arg(Commons.I18n.formatNumber(modelData.presets.length))
+              emptyText: modelData.presets.length > 0 ? Commons.I18n.t("common.noMatches")
+                : modelData.name === "Favorites" && !modelData.own ? strings.t("lists.noFavorites") : strings.t("lists.empty")
+              foreground: root.foreground
+              fontFamily: root.fontFamily
+              hasCursor: root.stop === "list-" + index
+              onPopupOpenChanged: root.listPopupOpen = popupOpen
+              onChanged: function(name) {
+                value = ""
+                trance.show(name)
+              }
+            }
           }
         }
 

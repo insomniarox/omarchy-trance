@@ -35,6 +35,9 @@ Item {
   property string source: ""
   property bool locked: false
   property var presets: []
+  // Favorites, Custom when there is any, then the user's own lists, each
+  // {name, own, presets}; see Model.parseLibrary.
+  property var lists: []
   property var sources: []
   property string latest: ""
   // Whether this Trance has `trance wallpaper`.
@@ -222,7 +225,13 @@ Item {
     id: presetList
     command: root.trance(["list", "--json"])
     stdout: StdioCollector { id: presetOut; waitForEnd: true }
-    onExited: function(exitCode) { if (exitCode === 0) root.presets = Model.parsePresets(presetOut.text) }
+    onExited: function(exitCode) {
+      if (exitCode !== 0)
+        return
+      const library = Model.parseLibrary(presetOut.text)
+      root.presets = library.presets
+      root.lists = library.lists
+    }
   }
 
   Process {

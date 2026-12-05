@@ -11,6 +11,8 @@ A click opens a panel, built from Omarchy's own panel parts:
 - a switch that starts and quits Trance, with what it shows and its version;
 - previous, random and next, a mash-up, and Hold, which keeps the preset;
 - every preset in a searchable list, with what kind of picture each is;
+- your Favorites, your own presets, and behind the Lists icon the lists you
+  made, each a searchable list that shows the preset you pick;
 - what Trance listens to, from Trance 0.4.4 on;
 - Trance as your wallpaper, off, on or glass, from Trance 0.4.5 on;
 - Install when Trance is missing, and Update when a newer one is out.

@@ -98,25 +98,55 @@ function parseState(text) {
   return { preset: plain(data.preset, 80), source: plain(data.source, 200), locked: data.locked === true }
 }
 
-// `trance list --json`: the presets as the searchable list wants them, by name,
-// with what kind of picture each is underneath.
-function parsePresets(text) {
+// One preset as the searchable lists want it, by name, with what kind of
+// picture it is underneath; null without a name.
+function presetOption(p) {
+  var name = p ? plain(p.name, 80) : ""
+  if (name === "")
+    return null
+  var about = []
+  if (typeof p.family === "string" && p.family !== "")
+    about.push(plain(p.family, 24))
+  if (Array.isArray(p.features))
+    about = about.concat(p.features.slice(0, 6).map(function(f) { return plain(f, 24) }))
+  return { value: name, label: name, description: about.filter(function(a) { return a !== "" }).join(" · ") }
+}
+
+// `trance list --json`: every preset, and the lists to pick from: Favorites,
+// Custom (the user's own presets) when there are any, and the user's own
+// lists, marked own. Skipped isn't one; its presets are there to stay away.
+function parseLibrary(text) {
   var data = json(text, 2 * 1024 * 1024)
   var list = data && Array.isArray(data.presets) ? data.presets : []
-  var out = []
-  for (var i = 0; i < list.length && out.length < 2000; ++i) {
-    var p = list[i]
-    var name = p ? plain(p.name, 80) : ""
-    if (name === "")
+  var presets = [], custom = [], byName = Object.create(null)
+  for (var i = 0; i < list.length && presets.length < 2000; ++i) {
+    var option = presetOption(list[i])
+    if (option === null)
       continue
-    var about = []
-    if (typeof p.family === "string" && p.family !== "")
-      about.push(plain(p.family, 24))
-    if (Array.isArray(p.features))
-      about = about.concat(p.features.slice(0, 6).map(function(f) { return plain(f, 24) }))
-    out.push({ value: name, label: name, description: about.filter(function(a) { return a !== "" }).join(" · ") })
+    presets.push(option)
+    byName[option.value] = option
+    if (list[i].builtin === false)
+      custom.push(option)
   }
-  return out
+  var lists = [], own = []
+  var kept = data && Array.isArray(data.lists) ? data.lists : []
+  for (var j = 0; j < kept.length && own.length < 50; ++j) {
+    var name = kept[j] ? plain(kept[j].name, 80) : ""
+    if (name === "" || name === "Skipped")
+      continue
+    var names = Array.isArray(kept[j].presets) ? kept[j].presets : []
+    var options = []
+    for (var k = 0; k < names.length && options.length < 2000; ++k)
+      if (typeof names[k] === "string" && byName[names[k]] !== undefined)
+        options.push(byName[names[k]])
+    if (name === "Favorites")
+      lists.push({ name: name, own: false, presets: options })
+    else
+      own.push({ name: name, own: true, presets: options })
+  }
+  if (custom.length > 0)
+    lists.push({ name: "Custom", own: false, presets: custom })
+  return { presets: presets, lists: lists.concat(own) }
 }
 
 // `trance sources --json`: what there is to listen to.
