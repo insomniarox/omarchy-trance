@@ -35,7 +35,7 @@ Item {
   property string source: ""
   property bool locked: false
   property var presets: []
-  // Favorites, Custom when there is any, then the user's own lists, each
+  // Favorites, then the user's own lists, each
   // {name, own, presets}; see Model.parseLibrary.
   property var lists: []
   property var sources: []

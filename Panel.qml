@@ -387,8 +387,8 @@ Panel {
           }
         }
 
-        // Favorites, Custom when the user has presets of their own, and,
-        // behind the header's icon, the lists they made. Skipped isn't one.
+        // Favorites and, behind the header's icon, the lists the user made.
+        // Skipped isn't one.
         Column {
           visible: trance.running && trance.lists.length > 0
           width: parent.width

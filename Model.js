@@ -114,21 +114,20 @@ function presetOption(p) {
   return { value: name, label: name, description: about.filter(function(a) { return a !== "" }).join(" · ") }
 }
 
-// `trance list --json`: every preset, and the lists to pick from: Favorites,
-// Custom (the user's own presets) when there are any, and the user's own
-// lists, marked own. Skipped isn't one; its presets are there to stay away.
+// `trance list --json`: every preset, and the lists to pick from: Favorites
+// and the user's own lists, marked own. Skipped isn't one; its presets are
+// there to stay away. The user's own presets are a filter in Trance, not a
+// list, so they aren't one here either.
 function parseLibrary(text) {
   var data = json(text, 2 * 1024 * 1024)
   var list = data && Array.isArray(data.presets) ? data.presets : []
-  var presets = [], custom = [], byName = Object.create(null)
+  var presets = [], byName = Object.create(null)
   for (var i = 0; i < list.length && presets.length < 2000; ++i) {
     var option = presetOption(list[i])
     if (option === null)
       continue
     presets.push(option)
     byName[option.value] = option
-    if (list[i].builtin === false)
-      custom.push(option)
   }
   var lists = [], own = []
   var kept = data && Array.isArray(data.lists) ? data.lists : []
@@ -146,8 +145,6 @@ function parseLibrary(text) {
     else
       own.push({ name: name, own: true, presets: options })
   }
-  if (custom.length > 0)
-    lists.push({ name: "Custom", own: false, presets: custom })
   return { presets: presets, lists: lists.concat(own) }
 }
 
