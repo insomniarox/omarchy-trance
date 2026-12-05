@@ -7,7 +7,9 @@ import Quickshell.Services.UPower
 import "Model.js" as Model
 
 // Trance as the desktop's wallpaper: runs `trance wallpaper` while it is
-// wanted, and stops it while it would cost for nothing. It is the plugin's
+// wanted, and stops it while it would cost for nothing. Behind Trance's own
+// window it is only hidden, through its input, so that it is back at once,
+// as it was, when the window goes. It is the plugin's
 // service, so it goes on with the panel closed. The panel sets its mode and
 // shows what it says. Switched off, it listens to nothing and runs nothing.
 Item {
@@ -20,10 +22,10 @@ Item {
   readonly property string mode: Model.wallpaperMode(saved.text())
   readonly property bool wanted: mode !== "off"
   readonly property bool running: process.running
-  // Why it isn't drawing: "off", "failed", "battery", "screensaver",
+  // Why it isn't drawing: "off", "failed", "old", "battery", "screensaver",
   // "fullscreen", "window" or "quiet", or "" when nothing is in its way.
   readonly property string reason: Model.wallpaperReason({
-    mode: mode, failed: failures >= 3, battery: wanted && UPower.onBattery, screensaver: screensavers > 0,
+    mode: mode, failed: failures >= 3, old: !capable, battery: wanted && UPower.onBattery, screensaver: screensavers > 0,
     fullscreen: covered, window: windowInView, playing: heard
   })
   // What Trance said when it couldn't run.
@@ -31,6 +33,7 @@ Item {
 
   function setMode(value) {
     failures = 0
+    capable = true
     error = ""
     saved.setText(Model.wallpaperMode(value) + "\n")
   }
@@ -49,8 +52,17 @@ Item {
   property string shownMode: ""
   // Set while a wallpaper this service stopped is on its way out.
   property bool stopping: false
+  // Set while the running wallpaper is told to hide.
+  property bool hidden: false
 
-  onReasonChanged: settle.restart()
+  // Trance's window coming or going hides or shows it at once; the rest
+  // waits a moment, so that passing a workspace doesn't start it over.
+  onReasonChanged: {
+    if (process.running && (reason === "window" || (hidden && reason === "")))
+      apply()
+    else
+      settle.restart()
+  }
   onModeChanged: settle.restart()
   Component.onCompleted: {
     if (wanted) refresh.restart()
@@ -65,25 +77,59 @@ Item {
   }
 
   function apply() {
-    if (process.running && (reason !== "" || shownMode !== mode)) {
+    if (process.running && reason === "window") {
+      tell(true)
+    } else if (process.running && reason === "" && shownMode === mode) {
+      tell(false)
+    } else if (process.running) {
       // Started again, if it is to be, once this one is gone.
       stopping = true
       process.running = false
-    } else if (!process.running && reason === "" && !retry.running) {
-      shownMode = mode
-      // Ended by the kernel when the shell dies, however it dies, or it would
-      // go on drawing with nothing left to stop it.
-      process.command = ["setpriv", "--pdeathsig", "TERM", "trance", "wallpaper"].concat(mode === "glass" ? ["--glass"] : [])
-      process.running = true
-      steady.restart()
+    } else if (reason === "" && !retry.running && !asking.running) {
+      asking.running = true
     }
+  }
+
+  function start() {
+    shownMode = mode
+    hidden = false
+    // Ended by the kernel when the shell dies, however it dies, or it would
+    // go on drawing with nothing left to stop it.
+    process.command = ["setpriv", "--pdeathsig", "TERM", "trance", "wallpaper"].concat(mode === "glass" ? ["--glass"] : [])
+    process.running = true
+    steady.restart()
+  }
+
+  // Whether the Trance installed can hide its wallpaper, asked before each
+  // start, so an update counts without restarting the shell. One that
+  // can't isn't run: it would stay in view behind Trance's window.
+  property bool capable: true
+  Process {
+    id: asking
+    command: ["trance", "version", "--json"]
+    stdout: StdioCollector { id: askedOut; waitForEnd: true }
+    onExited: function(exitCode) {
+      const found = exitCode === 0 ? Model.parseVersion(askedOut.text) : null
+      root.capable = !!found && Model.canWallpaper(found.capabilities)
+      if (root.capable && root.reason === "" && !process.running)
+        root.start()
+    }
+  }
+
+  function tell(hide) {
+    if (hidden === hide)
+      return
+    hidden = hide
+    process.write(hide ? "hide\n" : "show\n")
   }
 
   Process {
     id: process
+    stdinEnabled: true
     stderr: StdioCollector { id: said; waitForEnd: true }
     onExited: function(exitCode) {
       steady.stop()
+      root.hidden = false
       if (root.stopping) {
         root.stopping = false
         settle.restart()
@@ -149,20 +195,24 @@ Item {
     }
   }
 
-  // Asked once a burst of changes is over, and read once the answer is in.
+  // Asked once a burst of changes is over, and read once the answer is in,
+  // which takes Hyprland a few milliseconds; read again a little later, in
+  // case the shell was too busy to take the answer in time.
   Timer {
     id: refresh
-    interval: 100
+    interval: 30
     onTriggered: {
       Hyprland.refreshMonitors()
       Hyprland.refreshWorkspaces()
       Hyprland.refreshToplevels()
       look.restart()
+      lookAgain.restart()
     }
   }
+  Timer { id: lookAgain; interval: 400; onTriggered: look.triggered() }
   Timer {
     id: look
-    interval: 150
+    interval: 60
     // By name, as a special workspace has no number.
     function name(workspace) { return workspace ? String(workspace.name || "") : "" }
     onTriggered: {

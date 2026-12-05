@@ -24,7 +24,9 @@ function parseVersion(text) {
   var window = typeof data.window === "string" && version.test(data.window) ? data.window : ""
   if (installed === "")
     return null
-  return { version: installed, running: data.running, window: window }
+  // What it can do, as words: wallpaper, wallpaper-hide, screensaver, lists.
+  var can = Array.isArray(data.capabilities) ? data.capabilities.slice(0, 32).map(function(c) { return plain(c, 40) }) : []
+  return { version: installed, running: data.running, window: window, capabilities: can }
 }
 
 // The address GitHub's /releases/latest redirects to ends in the newest tag:
@@ -164,9 +166,10 @@ function parseSources(text) {
   return out
 }
 
-// `trance help` lists what this Trance can do. The wallpaper came with 0.4.5.
-function canWallpaper(help) {
-  return /^\s+wallpaper\b/m.test(String(help || "").slice(0, 16384))
+// Whether a Trance with these capabilities can be the wallpaper: it has to
+// hide on its input, which came after 0.4.6.
+function canWallpaper(capabilities) {
+  return capabilities.indexOf("wallpaper") >= 0 && capabilities.indexOf("wallpaper-hide") >= 0
 }
 
 // The wallpaper's mode as kept in its file, where anything else is "off".
@@ -179,6 +182,7 @@ function wallpaperMode(text) {
 function wallpaperReason(s) {
   if (s.mode === "off") return "off"
   if (s.failed) return "failed"
+  if (s.old) return "old"
   if (s.battery) return "battery"
   if (s.screensaver) return "screensaver"
   if (s.fullscreen) return "fullscreen"

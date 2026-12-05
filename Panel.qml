@@ -57,7 +57,9 @@ Panel {
   // colour that the wallpaper is switched on, drawing or waiting, and their
   // brightness that Trance's window is open.
   readonly property bool wallpaperOn: wallpaper !== null && wallpaper.wanted
-  readonly property bool wallpaperShown: trance.canWallpaper && wallpaper !== null
+  // Also while one switched on waits for a newer Trance, to say so and be
+  // switched off.
+  readonly property bool wallpaperShown: wallpaper !== null && (trance.canWallpaper || wallpaper.mode !== "off")
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 

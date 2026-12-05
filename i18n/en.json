@@ -22,7 +22,8 @@
   "wallpaper.battery": "Waits until you plug in",
   "wallpaper.screensaver": "Waits for the screensaver to end",
   "wallpaper.fullscreen": "Waits while a window is fullscreen",
-  "wallpaper.window": "Waits while Trance's window is in view",
+  "wallpaper.window": "Hidden while Trance's window is in view",
+  "wallpaper.old": "Needs a newer Trance: update it above",
   "wallpaper.quiet": "Waits for a player to play",
   "preset.pick": "Pick a preset",
   "preset.search": {

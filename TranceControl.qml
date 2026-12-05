@@ -40,8 +40,11 @@ Item {
   property var lists: []
   property var sources: []
   property string latest: ""
-  // Whether this Trance has `trance wallpaper`.
-  property bool canWallpaper: false
+  // What this Trance says it can do, from `trance version --json`. The
+  // wallpaper needs it to hide on its input, the lists to be in the list.
+  property var capabilities: []
+  readonly property bool canWallpaper: Model.canWallpaper(capabilities)
+  readonly property bool canLists: capabilities.indexOf("lists") >= 0
   // A sentence for the card, from the last thing that went wrong.
   property string notice: ""
   property bool starting: false
@@ -168,12 +171,9 @@ Item {
       root.installed = exitCode !== 127
       root.version = found ? found.version : ""
       root.window = found && found.running ? found.window : ""
+      root.capabilities = found ? found.capabilities : []
       if (root.installed && !presetList.running)
         presetList.running = true
-      if (root.installed && !helpCheck.running)
-        helpCheck.running = true
-      if (!root.installed)
-        root.canWallpaper = false
       if (root.installed && root.running && !sourceList.running)
         sourceList.running = true
       root.lookAtWindow()
@@ -215,13 +215,6 @@ Item {
   }
 
   Process {
-    id: helpCheck
-    command: root.trance(["help"])
-    stdout: StdioCollector { id: helpOut; waitForEnd: true }
-    onExited: function(exitCode) { root.canWallpaper = exitCode === 0 && Model.canWallpaper(helpOut.text) }
-  }
-
-  Process {
     id: presetList
     command: root.trance(["list", "--json"])
     stdout: StdioCollector { id: presetOut; waitForEnd: true }
@@ -230,7 +223,7 @@ Item {
         return
       const library = Model.parseLibrary(presetOut.text)
       root.presets = library.presets
-      root.lists = library.lists
+      root.lists = root.canLists ? library.lists : []
     }
   }
 
