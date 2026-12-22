@@ -90,7 +90,7 @@ That removes the widget and its wallpaper only. Trance itself stays installed; r
   the wallpaper is on, and nothing while it's off. Its setting is one word in
   `~/.local/state/omarchy/trance-wallpaper`.
 - **Everything else** goes through the `trance` command: `version --json`,
-  `current --json`, `help`, `list --json`, `sources --json`, `next`, `previous`,
+  `current --json`, `list --json`, `sources --json`, `next`, `previous`,
   `random`, `mashup`, `lock`, `preset`, `source`, `quit` and `open`. Whether
   Trance runs comes from the compositor's list of windows, so the bar knows
   without asking. The plugin

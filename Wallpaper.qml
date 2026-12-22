@@ -116,6 +116,13 @@ Item {
     }
   }
 
+  // Asked again when the card opens, as Trance may have been updated since
+  // it couldn't; it starts then, if nothing else is in its way.
+  function lookAgain() {
+    if (wanted && !capable && !asking.running)
+      asking.running = true
+  }
+
   function tell(hide) {
     if (hidden === hide)
       return

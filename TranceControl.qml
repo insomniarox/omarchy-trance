@@ -51,7 +51,10 @@ Item {
 
   readonly property bool busy: steering.running || looking.running || starting
   readonly property bool windowOlder: running && window !== "" && window !== version
-  readonly property bool ancient: running && checked && window === "" && installed
+  // Whether the window answered without a version, as one from before 0.4.3
+  // does. One that just opened doesn't answer yet, which says nothing.
+  property bool versionless: false
+  readonly property bool ancient: running && versionless
   // The package this plugin installs, from release.sha256; null without one.
   property var pin: null
   // Update installs the pin when that's newer than what's here. A release
@@ -140,6 +143,7 @@ Item {
     } else {
       preset = ""
       stateKnown = false
+      versionless = false
     }
   }
 
@@ -171,6 +175,7 @@ Item {
       root.installed = exitCode !== 127
       root.version = found ? found.version : ""
       root.window = found && found.running ? found.window : ""
+      root.versionless = !!found && found.running && found.window === ""
       root.capabilities = found ? found.capabilities : []
       if (root.installed && !presetList.running)
         presetList.running = true

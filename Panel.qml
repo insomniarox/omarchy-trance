@@ -68,6 +68,7 @@ Panel {
   onOpenedChanged: {
     if (opened) {
       trance.refresh()
+      if (wallpaper !== null) wallpaper.lookAgain()
     } else {
       cursorActive = false
       secretShown = false
