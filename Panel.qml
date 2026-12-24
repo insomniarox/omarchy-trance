@@ -130,7 +130,7 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    tooltipText: trance.running && trance.preset !== "" ? trance.preset : strings.t("tooltip")
+    tooltipText: strings.t("tooltip")
     iconComponent: Component {
       TranceIcon {
         iconSize: button.iconSize
