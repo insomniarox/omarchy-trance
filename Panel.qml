@@ -182,6 +182,7 @@ Panel {
         else if (key === "p") trance.previous()
         else if (key === "r") trance.random()
         else if (key === "m") trance.mashup()
+        // Shift+H: the shell takes a plain h, j, k or l as an arrow key.
         else if (key === "h") trance.hold()
       }
 

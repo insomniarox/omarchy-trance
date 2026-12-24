@@ -18,8 +18,9 @@ A click opens a panel, built from Omarchy's own panel parts:
 - Install when Trance is missing, and Update when a newer one is out.
 
 In the panel, the arrow keys and Enter reach every control, and N, P, R, M
-and H are next, previous, random, mash-up and hold. To open it from a key,
-bind `omarchy-shell insomniarox.trance toggle`, for example in
+and Shift+H are next, previous, random, mash-up and hold (H alone moves left,
+as in Omarchy's own panels). To open it from a key, bind
+`omarchy-shell insomniarox.trance toggle`, for example in
 `~/.config/hypr/bindings.lua`:
 
     o.bind("SUPER + ALT + T", "Trance panel", hl.dsp.exec_cmd("omarchy-shell insomniarox.trance toggle"))
