@@ -156,6 +156,9 @@ Item {
         return
       root.starting = false
       root.notice = strings.t("notice.noStart")
+      // Asked again, for the reason if it can't run at all.
+      if (!looking.running)
+        looking.running = true
     }
   }
 
@@ -169,10 +172,15 @@ Item {
     id: looking
     command: root.trance(["version", "--json"])
     stdout: StdioCollector { id: lookingOut; waitForEnd: true }
+    stderr: StdioCollector { id: lookingErr; waitForEnd: true }
     onExited: function(exitCode) {
       root.checked = true
+      // One that can't load a library ends with 127 as well, but says so.
+      const why = exitCode === 0 ? "" : Model.line(lookingErr.text, 160)
+      if (why !== "")
+        root.notice = strings.t("notice.cantRun").arg(why)
       const found = exitCode === 0 ? Model.parseVersion(lookingOut.text) : null
-      root.installed = exitCode !== 127
+      root.installed = exitCode !== 127 || why !== ""
       root.version = found ? found.version : ""
       root.window = found && found.running ? found.window : ""
       root.versionless = !!found && found.running && found.window === ""
